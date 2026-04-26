@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "Planify3D AI",
+    "slug": "planify3d-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "planify3d",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A0A0F"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.planify3d.ai",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Planify3D uses your camera to capture floor plan photos.",
+        "NSPhotoLibraryUsageDescription": "Planify3D needs access to your photo library to import floor plan images."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0A0A0F"
+      },
+      "package": "com.planify3d.ai",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Planify3D to access your photos to import floor plans.",
+          "cameraPermission": "Allow Planify3D to use the camera to capture floor plans."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Planify3D to use your camera."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

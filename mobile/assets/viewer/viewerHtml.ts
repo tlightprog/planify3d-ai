@@ -5,7 +5,7 @@ export const VIEWER_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #1A1612; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #EDEAE4; }
     #c { display: block; width: 100%; height: 100%; touch-action: none; }
     #labels {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -13,22 +13,22 @@ export const VIEWER_HTML = `<!DOCTYPE html>
     }
     .room-label {
       position: absolute; transform: translate(-50%, -50%);
-      color: rgba(255,255,255,0.92);
+      color: rgba(30,18,8,0.82);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-size: 10px; font-weight: 700; text-align: center;
-      pointer-events: none; text-shadow: 0 1px 5px rgba(0,0,0,0.9);
+      pointer-events: none; text-shadow: 0 1px 4px rgba(255,255,255,0.85);
       white-space: nowrap; letter-spacing: 0.2px;
     }
     .floor-label {
       position: absolute; transform: translate(-50%, -50%);
-      color: rgba(255,255,255,0.4);
+      color: rgba(30,18,8,0.35);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-size: 9px; font-weight: 700; text-align: center;
       pointer-events: none; letter-spacing: 1.2px; text-transform: uppercase;
     }
     #status {
       position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-      color: rgba(255,255,255,0.35);
+      color: rgba(30,18,8,0.3);
       font-family: -apple-system, sans-serif; font-size: 11px; pointer-events: none;
     }
   </style>
@@ -59,15 +59,14 @@ export const VIEWER_HTML = `<!DOCTYPE html>
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type    = THREE.PCFSoftShadowMap;
-    renderer.setClearColor(0x1A1612, 1);
+    renderer.setClearColor(0xEDEAE4, 1);
     renderer.toneMapping         = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.3;
     renderer.outputColorSpace    = THREE.SRGBColorSpace;
 
     const scene  = new THREE.Scene();
-    scene.fog    = new THREE.FogExp2(0x1A1612, 0.009);
 
-    const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 500);
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
     camera.position.set(10, 14, 18);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -79,27 +78,27 @@ export const VIEWER_HTML = `<!DOCTYPE html>
     controls.touches.ONE   = THREE.TOUCH.ROTATE;
     controls.touches.TWO   = THREE.TOUCH.DOLLY_PAN;
 
-    // ── Lighting ──────────────────────────────────────────────────────────────
-    scene.add(new THREE.AmbientLight(0xFFF8F0, 0.6));
-    scene.add(new THREE.HemisphereLight(0xFFF5E4, 0xC8D4E0, 0.35));
+    // ── Lighting — architectural viz: bright, neutral, clean shadows ──────────
+    scene.add(new THREE.AmbientLight(0xFFFFFF, 1.6));
+    scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xD8E4EC, 0.55));
 
-    const sun = new THREE.DirectionalLight(0xFFF4E0, 1.5);
-    sun.position.set(14, 32, 20);
+    const sun = new THREE.DirectionalLight(0xFFFDF8, 2.4);
+    sun.position.set(22, 42, 26);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.near   = 0.5; sun.shadow.camera.far    = 180;
-    sun.shadow.camera.left   = -70; sun.shadow.camera.right  =  70;
-    sun.shadow.camera.top    =  70; sun.shadow.camera.bottom = -70;
+    sun.shadow.camera.near   = 0.5; sun.shadow.camera.far    = 200;
+    sun.shadow.camera.left   = -80; sun.shadow.camera.right  =  80;
+    sun.shadow.camera.top    =  80; sun.shadow.camera.bottom = -80;
     sun.shadow.bias = -0.001;
     scene.add(sun);
 
-    const fill = new THREE.DirectionalLight(0xD0E8FF, 0.4);
-    fill.position.set(-14, 10, -12);
+    const fill = new THREE.DirectionalLight(0xDDEBFF, 0.75);
+    fill.position.set(-18, 16, -16);
     scene.add(fill);
 
-    const grid = new THREE.GridHelper(120, 120, 0x1E1A14, 0x181410);
-    grid.position.y = -0.02;
-    scene.add(grid);
+    const backFill = new THREE.DirectionalLight(0xFFFFFF, 0.35);
+    backFill.position.set(0, 22, -24);
+    scene.add(backFill);
 
     // ── State ─────────────────────────────────────────────────────────────────
     const modelGroup = new THREE.Group();
@@ -109,7 +108,7 @@ export const VIEWER_HTML = `<!DOCTYPE html>
     let floorGroups  = [];
     let showCeiling  = false;
     let wireframe    = false;
-    let floorOpacity = 0.9;
+    let floorOpacity = 0.35;
     let labelData    = [];
 
     // ── Furniture material helpers ────────────────────────────────────────────
@@ -128,7 +127,7 @@ export const VIEWER_HTML = `<!DOCTYPE html>
     function mScreen()      { return mStd(0x111111, 0.10, 0.40); }
     function mPillow()      { return mStd(0xFCF8F3, 0.90, 0.00); }
     function mCabinet()     { return mStd(0xF0EBE3, 0.55, 0.02); }
-    function mWallMat(ext)  { return mStd(ext ? 0xE8E4DE : 0xF0EDE8, 0.70, 0.00); }
+    function mWallMat(ext)  { return mStd(ext ? 0xF0EDE8 : 0xF7F4F0, 0.42, 0.00); }
 
     // ── Geometry shortcuts ────────────────────────────────────────────────────
     function gBox(w, h, d)       { return new THREE.BoxGeometry(w, h, d); }
@@ -477,6 +476,92 @@ export const VIEWER_HTML = `<!DOCTYPE html>
       });
     }
 
+    // ── STAIRS ────────────────────────────────────────────────────────────────
+    // goingDown=true  → tallest block at start of run (steps descend along run)
+    // goingDown=false → shortest block at start of run (steps ascend along run)
+    function furnishStairs(group, minX, maxX, minZ, maxZ, yOff, ceilH, goingDown) {
+      var rw = maxX - minX, rd = maxZ - minZ;
+      var cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+
+      // Run along longer axis; width is the shorter dimension
+      var goZ  = rd >= rw;
+      var stW  = Math.max(0.7, goZ ? Math.min(rw - 0.06, 1.1) : Math.min(rd - 0.06, 1.1));
+      var run  = Math.max(0.8, (goZ ? rd : rw) - 0.1);
+      var nSt  = Math.max(8, Math.round(ceilH / 0.19));
+      var rH   = ceilH / nSt;
+      var tD   = run / nSt;
+
+      var bodyMat  = mStd(0xEDEAE4, 0.52, 0.00);
+      var treadMat = mWood(0x8B6520);
+      var railMat  = mWood(0x5C3D14);
+
+      // Cumulative stair blocks — direction controlled by goingDown
+      for (var s = 0; s < nSt; s++) {
+        // Up: block s+1 is tallest at end. Down: block nSt-s is tallest at start.
+        var stepNum = goingDown ? (nSt - s) : (s + 1);
+        var bH  = stepNum * rH;
+        var off = 0.05 + (s + 0.5) * tD;
+
+        if (goZ) {
+          var body = new THREE.Mesh(gBox(stW, bH, tD - 0.01), bodyMat);
+          body.position.set(cx, yOff + bH / 2, minZ + off);
+          body.castShadow = true; body.receiveShadow = true;
+          body.userData = { type: 'furniture' }; group.add(body);
+
+          var tCap = new THREE.Mesh(gBox(stW + 0.022, 0.028, tD + 0.008), treadMat);
+          tCap.position.set(cx, yOff + bH + 0.014, minZ + off);
+          tCap.castShadow = true; tCap.receiveShadow = true;
+          tCap.userData = { type: 'furniture' }; group.add(tCap);
+        } else {
+          var body2 = new THREE.Mesh(gBox(tD - 0.01, bH, stW), bodyMat);
+          body2.position.set(minX + off, yOff + bH / 2, cz);
+          body2.castShadow = true; body2.receiveShadow = true;
+          body2.userData = { type: 'furniture' }; group.add(body2);
+
+          var tCap2 = new THREE.Mesh(gBox(tD + 0.008, 0.028, stW + 0.022), treadMat);
+          tCap2.position.set(minX + off, yOff + bH + 0.014, cz);
+          tCap2.castShadow = true; tCap2.receiveShadow = true;
+          tCap2.userData = { type: 'furniture' }; group.add(tCap2);
+        }
+      }
+
+      // Handrail: posts at correct height per step, then angled bar
+      var railH  = 0.90;
+      var pDim   = 0.042;
+      var railX  = goZ ? (cx + stW / 2 + 0.05) : cx;
+      var railZ  = goZ ? cz : (cz + stW / 2 + 0.05);
+      var nPosts = Math.min(nSt, 6);
+
+      for (var p = 0; p < nPosts; p++) {
+        var t    = (p + 0.5) / nPosts;
+        var pRun = t * run;
+        // Post base sits on the tread at that point along the run
+        var pAsc = goingDown ? ((1 - t) * ceilH) : (t * ceilH);
+        var post = new THREE.Mesh(gBox(pDim, railH, pDim), railMat);
+        if (goZ) {
+          post.position.set(railX, yOff + pAsc + railH / 2, minZ + 0.05 + pRun);
+        } else {
+          post.position.set(minX + 0.05 + pRun, yOff + pAsc + railH / 2, railZ);
+        }
+        post.userData = { type: 'furniture' }; group.add(post);
+      }
+
+      // Angled rail bar — pitch flips for going down
+      var railDiag = Math.sqrt(run * run + ceilH * ceilH);
+      var railAng  = Math.atan2(ceilH, run) * (goingDown ? 1 : -1);
+      var rBar = new THREE.Mesh(
+        goZ ? gBox(pDim, pDim, railDiag) : gBox(railDiag, pDim, pDim),
+        railMat
+      );
+      rBar.position.set(
+        goZ ? railX : (minX + 0.05 + run / 2),
+        yOff + ceilH / 2 + railH,
+        goZ ? (minZ + 0.05 + run / 2) : railZ
+      );
+      if (goZ) rBar.rotation.x = railAng; else rBar.rotation.z = -railAng;
+      rBar.userData = { type: 'furniture' }; group.add(rBar);
+    }
+
     // ── FURNITURE DISPATCHER ──────────────────────────────────────────────────
     function placeFurniture(group, room, yOff, ceilH) {
       var pts = room.polygon;
@@ -486,10 +571,21 @@ export const VIEWER_HTML = `<!DOCTYPE html>
         if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
         if (p.y < minZ) minZ = p.y; if (p.y > maxZ) maxZ = p.y;
       });
+      var nm = (room.name || '').toLowerCase();
+
+      // Stairs: before size filter (rooms are often narrow).
+      // Match: "Stairs", "Staircase", "Steps", "Up", "Dn", "Down", "Up/Dn", "Stair Up", etc.
+      var isStairs = nm.includes('stair') || nm.includes('steps') ||
+                     /\bup\b/.test(nm) || /\bdn\b/.test(nm) || /\bdown\b/.test(nm);
+      if (isStairs) {
+        var goingDown = /\bdn\b/.test(nm) || /\bdown\b/.test(nm);
+        furnishStairs(group, minX, maxX, minZ, maxZ, yOff, ceilH, goingDown);
+        return;
+      }
+
       if (maxX - minX < 1.0 || maxZ - minZ < 1.0) return;
       var cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
       var rw = maxX - minX, rd = maxZ - minZ;
-      var nm = (room.name || '').toLowerCase();
       if (nm.includes('bedroom') || nm.includes('master') || nm.includes('primary') || (nm.includes('bed') && !nm.includes('bath'))) {
         furnishBedroom(group, minX, maxX, minZ, maxZ, yOff, nm.includes('primary') || nm.includes('master'));
       } else if (nm.includes('living') || nm.includes('great') || nm.includes('lounge') || nm.includes('family')) {
@@ -509,6 +605,50 @@ export const VIEWER_HTML = `<!DOCTYPE html>
       } else if (nm.includes('garage')) {
         furnishGarage(group, minX, maxX, minZ, maxZ, yOff);
       }
+    }
+
+    // ── Wood floor texture (lazy-initialised, cloned per floor) ──────────────
+    var _woodTexBase = null;
+    function getWoodTexture() {
+      if (_woodTexBase) return _woodTexBase;
+      var cv  = document.createElement('canvas');
+      cv.width = 512; cv.height = 512;
+      var ctx = cv.getContext('2d');
+
+      var plankColors = ['#C8935A','#BE8A52','#CC9660','#C49058','#D09A62','#C08A50'];
+      var plankH = 128; // 4 planks per tile
+      var rows   = Math.ceil(512 / plankH);
+
+      for (var row = 0; row < rows; row++) {
+        var py = row * plankH;
+        ctx.fillStyle = plankColors[row % plankColors.length];
+        ctx.fillRect(0, py, 512, plankH - 2);
+
+        // Grain lines
+        var g = 6;
+        while (g < plankH - 8) {
+          var alpha = 0.05 + Math.random() * 0.09;
+          ctx.strokeStyle = 'rgba(80,42,12,' + alpha + ')';
+          ctx.lineWidth   = Math.random() < 0.3 ? 1.4 : 0.7;
+          ctx.beginPath();
+          ctx.moveTo(0, py + g);
+          ctx.bezierCurveTo(
+            160, py + g + (Math.random() - 0.5) * 6,
+            352, py + g + (Math.random() - 0.5) * 6,
+            512, py + g + (Math.random() - 0.5) * 4
+          );
+          ctx.stroke();
+          g += 8 + Math.floor(Math.random() * 8);
+        }
+
+        // Plank gap
+        ctx.fillStyle = 'rgba(48,24,8,0.6)';
+        ctx.fillRect(0, py + plankH - 2, 512, 2);
+      }
+
+      _woodTexBase = new THREE.CanvasTexture(cv);
+      _woodTexBase.wrapS = _woodTexBase.wrapT = THREE.RepeatWrapping;
+      return _woodTexBase;
     }
 
     // ── Build one floor ───────────────────────────────────────────────────────
@@ -545,16 +685,46 @@ export const VIEWER_HTML = `<!DOCTYPE html>
         group.add(slabMesh);
       }
 
+      // Base wood floor — covers the full building footprint, fills gaps between rooms
+      if (hasBounds) {
+        var wt = getWoodTexture().clone();
+        var tileSz = 0.55; // each texture tile ≈ 55 cm (4 planks → ~14 cm plank width)
+        wt.repeat.set(bW / tileSz, bD / tileSz);
+        wt.needsUpdate = true;
+        var baseFl = new THREE.Mesh(
+          new THREE.PlaneGeometry(bW, bD),
+          new THREE.MeshStandardMaterial({ map: wt, roughness: 0.78, metalness: 0.0 })
+        );
+        baseFl.rotation.x = -Math.PI / 2;
+        baseFl.position.set(bCx, yOffset + 0.001, bCz);
+        baseFl.receiveShadow = true;
+        baseFl.userData = { type: 'basefloor' };
+        group.add(baseFl);
+      }
+
+      // ── Room-type flooring texture ─────────────────────────────────────────
+      function getTileTexture(dark) {
+        var cv = document.createElement('canvas');
+        cv.width = 256; cv.height = 256;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = dark ? '#3E3C3A' : '#D2CEC8';
+        ctx.fillRect(0, 0, 256, 256);
+        var ts = dark ? 64 : 80; // tile size px
+        ctx.strokeStyle = dark ? 'rgba(20,18,16,0.55)' : 'rgba(180,174,166,0.7)';
+        ctx.lineWidth = dark ? 2 : 1.5;
+        for (var tx = 0; tx <= 256; tx += ts) { ctx.beginPath(); ctx.moveTo(tx, 0); ctx.lineTo(tx, 256); ctx.stroke(); }
+        for (var ty = 0; ty <= 256; ty += ts) { ctx.beginPath(); ctx.moveTo(0, ty); ctx.lineTo(256, ty); ctx.stroke(); }
+        var tex = new THREE.CanvasTexture(cv);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
       // Rooms
       (fp_data.rooms || []).forEach(function(room) {
         var pts = room.polygon;
         if (!pts || pts.length < 3) return;
         var roomH = room.ceilingHeight || ceilH;
-
-        // Blend room color toward warm cream for a refined look
-        var baseColor = new THREE.Color(room.color || '#4ECDC4');
-        var creamColor = new THREE.Color(0xF2EDE5);
-        baseColor.lerp(creamColor, 0.55);
+        var nm    = (room.name || '').toLowerCase();
 
         var shape = new THREE.Shape();
         shape.moveTo(pts[0].x, pts[0].y);
@@ -563,32 +733,33 @@ export const VIEWER_HTML = `<!DOCTYPE html>
 
         var shapeGeo = new THREE.ShapeGeometry(shape);
 
-        // Floor surface
-        var floorMesh = new THREE.Mesh(
-          shapeGeo,
-          mStd(baseColor.getHex(), 0.85, 0, { side: THREE.DoubleSide, transparent: true, opacity: floorOpacity })
-        );
-        floorMesh.rotation.x = Math.PI / 2;
-        floorMesh.position.y = yOffset + 0.005;
-        floorMesh.receiveShadow = true;
-        floorMesh.userData = { type: 'floor', roomId: room.id };
-        group.add(floorMesh);
+        // Wet rooms get a tile floor overlay; dry rooms show the wood base through
+        var isWet   = nm.includes('bath') || nm.includes('kitchen') || nm.includes('laundry') || nm.includes('utility') || nm.includes('mud') || nm.includes('wc') || nm.includes('powder') || nm.includes('garage');
+        var isDark  = nm.includes('kitchen') || nm.includes('garage');
 
-        // Coloured edge outline using original room color
-        var edgeGeo  = new THREE.EdgesGeometry(shapeGeo);
-        var edgeLine = new THREE.LineSegments(
-          edgeGeo,
-          new THREE.LineBasicMaterial({ color: new THREE.Color(room.color || '#4ECDC4'), opacity: 0.65, transparent: true })
-        );
-        edgeLine.rotation.x = Math.PI / 2;
-        edgeLine.position.y = yOffset + 0.012;
-        edgeLine.userData = { type: 'edge' };
-        group.add(edgeLine);
+        if (isWet) {
+          var tileSz2 = isDark ? 0.32 : 0.40;
+          var tTex = getTileTexture(isDark);
+          // Compute room extents for repeat scaling
+          var rxMin = Infinity, rxMax = -Infinity, ryMin = Infinity, ryMax = -Infinity;
+          pts.forEach(function(p) { if(p.x<rxMin)rxMin=p.x; if(p.x>rxMax)rxMax=p.x; if(p.y<ryMin)ryMin=p.y; if(p.y>ryMax)ryMax=p.y; });
+          tTex.repeat.set((rxMax-rxMin)/tileSz2, (ryMax-ryMin)/tileSz2);
+          tTex.needsUpdate = true;
+          var tileMesh = new THREE.Mesh(
+            shapeGeo,
+            new THREE.MeshStandardMaterial({ map: tTex, roughness: isDark ? 0.28 : 0.35, metalness: isDark ? 0.08 : 0.04, side: THREE.DoubleSide })
+          );
+          tileMesh.rotation.x = Math.PI / 2;
+          tileMesh.position.y = yOffset + 0.003;
+          tileMesh.receiveShadow = true;
+          tileMesh.userData = { type: 'floor', roomId: room.id };
+          group.add(tileMesh);
+        }
 
-        // Ceiling panel
+        // Ceiling panel (shown only when ceiling toggle is on)
         var ceilMesh = new THREE.Mesh(
           new THREE.ShapeGeometry(shape),
-          mStd(0xF5F2EE, 0.5, 0, { side: THREE.DoubleSide, transparent: true, opacity: 0.3 })
+          mStd(0xF8F5F1, 0.45, 0, { side: THREE.DoubleSide, transparent: true, opacity: 0.28 })
         );
         ceilMesh.rotation.x = Math.PI / 2;
         ceilMesh.position.y = yOffset + roomH;
@@ -596,10 +767,10 @@ export const VIEWER_HTML = `<!DOCTYPE html>
         ceilMesh.userData   = { type: 'ceiling', roomId: room.id };
         group.add(ceilMesh);
 
-        // Labels
+        // Room label
         var cx2 = pts.reduce(function(s,p){return s+p.x;}, 0) / pts.length;
         var cz2 = pts.reduce(function(s,p){return s+p.y;}, 0) / pts.length;
-        labelData.push({ worldX: cx2, worldZ: -cz2, worldY: yOffset + 0.1, text: room.name, color: room.color, type: 'room', floorIdx: floorIdx });
+        labelData.push({ worldX: cx2, worldZ: -cz2, worldY: yOffset + 0.1, text: room.name, type: 'room', floorIdx: floorIdx });
 
         // Furniture
         placeFurniture(group, room, yOffset, ceilH);
@@ -607,17 +778,43 @@ export const VIEWER_HTML = `<!DOCTYPE html>
 
       // Floor name label
       if (hasBounds) {
-        labelData.push({ worldX: bCx, worldZ: -bCz, worldY: yOffset + ceilH * 0.5, text: floorLabel, color: '#aaa', type: 'floor', floorIdx: floorIdx });
+        labelData.push({ worldX: bCx, worldZ: -bCz, worldY: yOffset + ceilH * 0.5, text: floorLabel, type: 'floor', floorIdx: floorIdx });
+      }
+
+      // ── False-wall filter ─────────────────────────────────────────────────────
+      // Interior walls whose start/end exactly match a room polygon edge are AI
+      // hallucinations from the room boundary — skip them.
+      var allRooms = fp_data.rooms || [];
+      function isFalseWall(wall) {
+        if (wall.isExterior) return false;
+        var sx = wall.start.x, sy = wall.start.y, ex = wall.end.x, ey = wall.end.y;
+        var EPS = 0.18;
+        function near(ax, ay, bx, by) {
+          var ddx = ax - bx, ddy = ay - by;
+          return Math.sqrt(ddx * ddx + ddy * ddy) < EPS;
+        }
+        for (var ri = 0; ri < allRooms.length; ri++) {
+          var pts2 = allRooms[ri].polygon || [];
+          for (var pi = 0; pi < pts2.length; pi++) {
+            var pa = pts2[pi], pb = pts2[(pi + 1) % pts2.length];
+            if ((near(sx, sy, pa.x, pa.y) && near(ex, ey, pb.x, pb.y)) ||
+                (near(sx, sy, pb.x, pb.y) && near(ex, ey, pa.x, pa.y))) {
+              return true;
+            }
+          }
+        }
+        return false;
       }
 
       // Walls (AI-defined physical walls only)
       (fp_data.walls || []).forEach(function(wall) {
+        if (isFalseWall(wall)) return;
         var wH    = wall.height || ceilH;
-        var thick = wall.thickness || (wall.isExterior ? 0.25 : 0.10);
+        var thick = wall.thickness || (wall.isExterior ? 0.25 : 0.15);
         var dx    = wall.end.x - wall.start.x;
         var dz    = wall.end.y - wall.start.y;
         var length = Math.sqrt(dx * dx + dz * dz);
-        if (length < 0.05) return;
+        if (length < 0.08) return;
         var wallMesh = new THREE.Mesh(
           new THREE.BoxGeometry(length, wH, thick),
           mWallMat(wall.isExterior)
@@ -630,17 +827,55 @@ export const VIEWER_HTML = `<!DOCTYPE html>
         group.add(wallMesh);
       });
 
-      // Doors
+      // Doors — frame + panel open ~90° (pre-computed, no pivot group)
+      // Panel is re-oriented: X=depth, Y=height, Z=width, hinged at left jamb, extending into +Z local
+      // This avoids pivot-group interaction with modelGroup.scale.z=-1 that caused diagonal artefacts.
       (fp_data.doors || []).forEach(function(door) {
-        var dH = ceilH * 0.86;
-        var doorMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(door.width || 0.9, dH, 0.06),
-          mStd(0xA07850, 0.7, 0.05)
-        );
-        doorMesh.position.set(door.position.x, yOffset + dH / 2, door.position.y);
-        doorMesh.rotation.y = -(door.rotation || 0) * Math.PI / 180;
-        doorMesh.userData = { type: 'door' };
-        group.add(doorMesh);
+        var dW  = door.width || 0.9;
+        var dH  = Math.min(ceilH * 0.86, 2.15);
+        var ry  = -(door.rotation || 0) * Math.PI / 180;
+        var fT  = 0.07;  // frame piece cross-section
+        var fD  = 0.15;  // frame depth (matches wall)
+        var pD  = 0.04;  // panel depth
+
+        var frameMat = mWood(0x6B4A18);
+        var panelMat = mStd(0xA07840, 0.58, 0.04);
+        var knobMat  = mMetal(0xC8A830);
+
+        var dg = new THREE.Group();
+        dg.position.set(door.position.x, yOffset, door.position.y);
+        dg.rotation.y = ry;
+        group.add(dg);
+
+        // Left jamb
+        var lj = new THREE.Mesh(gBox(fT, dH, fD), frameMat);
+        lj.position.set(-dW / 2 - fT / 2, dH / 2, 0);
+        lj.castShadow = true; lj.userData = { type: 'door' }; dg.add(lj);
+
+        // Right jamb
+        var rj = new THREE.Mesh(gBox(fT, dH, fD), frameMat);
+        rj.position.set(dW / 2 + fT / 2, dH / 2, 0);
+        rj.castShadow = true; rj.userData = { type: 'door' }; dg.add(rj);
+
+        // Lintel
+        var ln = new THREE.Mesh(gBox(dW + fT * 2, fT, fD), frameMat);
+        ln.position.set(0, dH + fT / 2, 0);
+        ln.castShadow = true; ln.userData = { type: 'door' }; dg.add(ln);
+
+        // Panel: gBox(pD, dH, dW) — X=thin, Z=door-width going into room (+Z)
+        // Hinge at left edge (-dW/2 in local X), panel centre at (-dW/2, dH/2, dW/2)
+        var pan = new THREE.Mesh(gBox(pD, dH - 0.02, dW - 0.015), panelMat);
+        pan.position.set(-dW / 2, dH / 2, dW / 2);
+        pan.castShadow = true;
+        pan.receiveShadow = true;
+        pan.userData = { type: 'door' };
+        dg.add(pan);
+
+        // Knob: on latch-end face (pan local Z = +(dW-0.015)/2), 9cm from end, 1.05m up
+        var kn = new THREE.Mesh(gSph(0.030, 8), knobMat);
+        kn.position.set(pD / 2 + 0.018, 1.05 - dH / 2, (dW - 0.015) / 2 - 0.09);
+        kn.userData = { type: 'furniture' };
+        pan.add(kn);
       });
 
       // Windows
@@ -733,7 +968,7 @@ export const VIEWER_HTML = `<!DOCTYPE html>
         el.className  = ld.type === 'floor' ? 'floor-label' : 'room-label';
         el.style.left = sx + 'px';
         el.style.top  = sy + 'px';
-        el.style.color = ld.color || '#fff';
+        el.style.color = ld.color || '';
         el.textContent = ld.text;
         labels.appendChild(el);
       });
@@ -744,13 +979,11 @@ export const VIEWER_HTML = `<!DOCTYPE html>
       modelGroup.traverse(function(obj) {
         var t = obj.userData.type;
         if (t === 'ceiling') { obj.visible = showCeiling && (obj.parent ? obj.parent.visible !== false : true); return; }
-        if (t === 'edge')    { obj.visible = !wireframe; return; }
         if (!obj.isMesh) return;
         if (obj.material) {
           var mats = Array.isArray(obj.material) ? obj.material : [obj.material];
           mats.forEach(function(m) {
             if ('wireframe' in m) m.wireframe = (t === 'furniture') ? false : wireframe;
-            if (t === 'floor' && 'opacity' in m) m.opacity = floorOpacity;
           });
         }
       });

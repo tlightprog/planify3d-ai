@@ -36,17 +36,28 @@ These converted values are the AUTHORITATIVE width/depth of that room. The polyg
 3. Adjacent rooms MUST share exact wall coordinates — no gaps, no overlaps.
 4. List vertices counter-clockwise.
 5. Include every labeled space as a separate room entry.
+6. If a staircase symbol is visible (zigzag lines with an arrow, labeled "Up", "Dn", or "Stairs"), include it as a room entry with name "Stairs" and a polygon covering the stair footprint.
 
-━━━ STEP 4 — WALLS (PHYSICAL WALLS ONLY) ━━━
-ONLY add wall segments in the "walls" array where a solid physical wall line is clearly visible in the image.
-Rules:
-- Thick/solid lines = add a wall segment
-- Open doorways, archways, cased openings = NO wall segment at that gap
-- Open boundaries between rooms with no wall line (e.g. dining room open to living room) = NO wall segment
-- Do NOT add interior walls where two rooms simply meet at a shared edge without a drawn wall
+━━━ STEP 4 — WALLS (PHYSICAL WALLS ONLY — READ CAREFULLY) ━━━
+The walls array MUST contain ONLY segments where a solid, thick, drawn wall line is clearly visible in the image.
+
+NEVER add a wall for:
+- The boundary between two adjacent rooms that share an open edge (no drawn line between them)
+- Kitchen ↔ Dining Room open connections
+- Dining Room ↔ Living Room / Great Room open connections
+- Living Room ↔ Foyer / Entry open connections
+- Any two rooms labeled as "open to" each other
+- Doorways, archways, or cased openings — these are openings, not walls
+- Any location where a door symbol is drawn (the wall has a gap there)
+
+ONLY add a wall where:
+- A thick double-line or solid black line is DRAWN in the image at that exact location
+- The line clearly represents a physical wall, not just a room boundary label
+
+Ask yourself for each potential wall segment: "Can I see an actual drawn wall line here in the image?" If the answer is not a definite YES, do not add it.
 
 Exterior walls: thickness 0.25 m, isExterior: true
-Interior walls with a visible wall line: thickness 0.10 m, isExterior: false
+Interior walls with a visible drawn wall line: thickness 0.10 m, isExterior: false
 
 ━━━ STEP 5 — UNLABELED ROOMS ━━━
 If a room has no labeled dimensions, estimate from standard sizes:
@@ -97,7 +108,7 @@ If a room has no labeled dimensions, estimate from standard sizes:
   ]
 }
 
-Final check before outputting: (1) every labeled dimension must match the polygon size, (2) walls array contains ONLY physically drawn wall lines, (3) adjacent polygons share exact coordinates.`;
+Final check before outputting: (1) every labeled dimension must match the polygon size, (2) walls array contains ONLY physically drawn wall lines — zero walls for open kitchen/dining/living connections, (3) adjacent polygons share exact coordinates, (4) every door symbol visible in the image has a corresponding entry in the doors array with correct position and rotation.`;
 
 type SupportedMediaType = 'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp';
 

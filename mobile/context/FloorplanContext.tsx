@@ -19,7 +19,8 @@ function makeFloor(label: string): FloorEntry {
 }
 
 function defaultLabels(index: number) {
-  return index === 0 ? 'Ground Floor' : `Floor ${index}`;
+  const ordinals = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'];
+  return `${ordinals[index] ?? `${index + 1}th`} Floor`;
 }
 
 // ── State ─────────────────────────────────────────────────────────────────────
@@ -32,7 +33,7 @@ interface FloorplanState {
 }
 
 const initialState: FloorplanState = {
-  floors: [makeFloor('Ground Floor')],
+  floors: [makeFloor(defaultLabels(0))],
   showCeiling: false,
   showWireframe: false,
   selectedRoomId: null,
@@ -124,7 +125,7 @@ function reducer(state: FloorplanState, action: Action): FloorplanState {
         ),
       };
     case 'RESET':
-      return { ...initialState, floors: [makeFloor('Ground Floor')] };
+      return { ...initialState, floors: [makeFloor(defaultLabels(0))] };
     default:
       return state;
   }
